@@ -1197,6 +1197,22 @@ function initHeroAnimation(container) {
 //   breakPoint: 768            mobile/desktop split.
 //   start "top top+=15%"       trigger start on mobile.
 //   start "top top-=10%"       trigger start on desktop.
+/* Start section (desktop): the video starts as wide as the site container plus
+   one grid column on each side, then scales down to the container width (v1.2.0). */
+function getWideScale(el) {
+  if (!el) return 1;
+  const w = el.offsetWidth || 1;
+  const root = getComputedStyle(document.documentElement);
+  const cols = parseFloat(root.getPropertyValue("--site--column-count")) || 12;
+  const probe = document.createElement("div");
+  probe.style.cssText = "position:absolute;visibility:hidden;width:var(--site--gutter)";
+  document.body.appendChild(probe);
+  const gutter = probe.offsetWidth || 20;
+  probe.remove();
+  const column = (w - (cols - 1) * gutter) / cols;
+  return (w + 2 * (column + gutter)) / w;
+}
+
 function initStartAnimation(container) {
   const section = container.querySelector(".start_wrap");
   const scaleContainer = container.querySelector(".start_scale_container");
@@ -1224,7 +1240,9 @@ function initStartAnimation(container) {
     (context) => {
       // context.conditions has a boolean property for each condition defined above indicating if it's matched or not.
       let { isDesktop, isMobile, reduceMotion } = context.conditions;
-      const startScale = getCoverScale(scaleContainer);
+      // desktop: site width + 2 columns; mobile: full-screen cover as before
+      const startScaleFor = () => (isDesktop ? getWideScale(scaleContainer) : getCoverScale(scaleContainer));
+      const startScale = startScaleFor();
       /* — Initial states — */
       gsap.set(scaleContainer, {
         scale: startScale,
@@ -1247,15 +1265,17 @@ function initStartAnimation(container) {
       });
 
       /* ── Phase 1 (0–70%): Blur + fade out hero, scale down ── */
+      // desktop: the headline stays centred on the video while it scales down,
+      // then fades out near the end; mobile: fades away on scroll start as before
       tl.to(
         heroSection,
         {
           opacity: 0,
           filter: "blur(12px)",
           ease: "power2.in",
-          duration: 0.075, // fades away fast on scroll start
+          duration: isDesktop ? 0.2 : 0.075,
         },
-        0
+        isDesktop ? 0.55 : 0
       );
 
       if (blur) {
@@ -1266,7 +1286,7 @@ function initStartAnimation(container) {
       tl.fromTo(
         scaleContainer,
         {
-          scale: () => getCoverScale(scaleContainer),
+          scale: startScaleFor,
         },
         {
           scale: 1,
@@ -1280,7 +1300,7 @@ function initStartAnimation(container) {
           opacity: 0,
           duration: 0.2,
         },
-        "<"
+        isDesktop ? 0.55 : "<"
       );
 
       /* ── Phase 2 (0.5–0.75%): Fade in intro — overlaps scale ── */
@@ -1291,7 +1311,7 @@ function initStartAnimation(container) {
           ease: "power2.inOut",
           duration: 0.3,
         },
-        0.5
+        isDesktop ? 0.7 : 0.5
       );
 
       return () => {
