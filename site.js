@@ -3572,7 +3572,9 @@ function initfunction(container) {
         v: v,
         cover: !!v.poster && !(!v.paused && v.readyState > 2),
         cs: { fit: cs.objectFit, pos: cs.objectPosition, rad: cs.borderRadius, z: cs.zIndex },
-        own: !(s && s.querySelector('[data-main-hero="control-btn"], [data-start-el="control-btn"]')) && v.offsetParent !== null,
+        // hidden videos (closed tabs, inactive slides) are included too: they no longer
+        // autoplay (v1.3.1, preload="none"), so the observer starts them once they show
+        own: !(s && s.querySelector('[data-main-hero="control-btn"], [data-start-el="control-btn"]')),
         boxStatic: getComputedStyle(v.parentElement).position === "static",
       };
     });
