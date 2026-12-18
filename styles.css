@@ -312,3 +312,23 @@ html:not(.wf-design-mode) .nav_desktop_wrap.nav_desktop_wrap:has(.nav_dropdown_c
 }
 
 @media (prefers-reduced-motion:reduce){.nav_desktop_wrap :is(.nav_dropdown_item.is-v2,.nav_dropdown_resource_group.is-v2){animation:none!important}}
+
+/* --- v1.2.1: Industries/Resources tiles matched to the demo --- */
+.nav_component{--mm-r:calc(16px * var(--rk,1));--mm-p:.5rem;--mm-ri:calc(var(--mm-r) - var(--mm-p));--mm-roll-ease:linear(0,.0025 2%,.0092 4%,.0198 6%,.0344 8%,.054 10%,.08 12%,.1284 14%,.1946 16%,.2786 18%,.3788 20%,.491 22%,.6102 24%,.7312 26%,.85 28%,.9337 30%,.9927 32%,1.0343 34%,1.0626 36%,1.0803 38%,1.0892 40%,1.0904 42%,1.085 44%,1.0716 46%,1.0561 48%,1.0423 50%,1.0302 52%,1.0199 54%,1.0114 56%,1.0047 58%,.9997 60%,.9965 62%,.995 64%,.9951 66%,.9968 68%,1 70%,1.0035 72%,1.006 74%,1.0077 76%,1.0086 78%,1.0089 80%,1.0086 82%,1.008 84%,1.007 86%,1.0058 88%,1.0044 90%,1.0031 92%,1.0019 94%,1.0009 96%,1.0002 98%,1)}
+.nav_dropdown_type_item.is-v2,.nav_dropdown_type_card.is-v2,.nav_dropdown_resource_card.is-v2{border-radius:var(--mm-ri);corner-shape:var(--cs)}
+.nav_dropdown_type_item.is-v2:is(:hover,:focus-visible){background-color:#f5f6fa;border-color:transparent;color:var(--swatch--brand-500)}
+/* title: demo size + rolling text on hover (copy drawn as a text shadow) */
+.nav_dropdown_type_item.is-v2 .nav_dropdown_type_text{--_text-style---font-size:var(--_typography---font-size--text-main,1rem);font-size:var(--_typography---font-size--text-main,1rem);font-weight:700;line-height:1.4;letter-spacing:-.01em;color:inherit;height:1.4em;text-shadow:0 1.4em 0 currentColor;clip-path:inset(0 0 0 0);transform:translateY(0);transition:transform .6s var(--mm-roll-ease),clip-path .6s var(--mm-roll-ease)}
+.nav_dropdown_type_item.is-v2:is(:hover,:focus-visible) .nav_dropdown_type_text{transform:translateY(-1.4em);clip-path:inset(1.4em 0 -1.4em 0)}
+.nav_dropdown_card_sub{font-size:var(--_typography---font-size--text-small,.875rem);line-height:1.4;font-weight:700;letter-spacing:-.01em;color:color-mix(in srgb,var(--swatch--dark-900,#1c1c1c) 40%,transparent)}
+@media (prefers-reduced-motion:reduce){.nav_dropdown_type_item.is-v2 .nav_dropdown_type_text{transition:none}}
+@container (max-width:64.99em){
+.nav_mobile_wrap .nav_dropdown_type_item.is-v2,.nav_mobile_wrap .nav_dropdown_type_card.is-v2,.nav_mobile_wrap .nav_dropdown_resource_card.is-v2{border-radius:calc(12px * var(--rk,1))}
+.nav_mobile_wrap .nav_links_link.w-dropdown-toggle{justify-content:space-between}
+.nav_mobile_wrap .nav_links_link.w-dropdown-toggle .nav_links_svg{display:flex;width:.875rem;transform:rotate(-90deg)}
+}
+
+/* --- v1.2.1: nav bar turns solid white while a dropdown or the mobile menu is open --- */
+.nav_component::before{transition:background-color .3s}
+.nav_component:has(.nav_desktop_wrap .w-dropdown-toggle[aria-expanded="true"],.w-nav-button.w--open)::before{background-color:#fff}
+.nav_component:has(.nav_desktop_wrap .w-dropdown-toggle[aria-expanded="true"]) .nav_dropdown_backdrop{top:100%;height:100vh;bottom:auto}
