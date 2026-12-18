@@ -940,8 +940,9 @@ function initStartVideoControl(container) {
     }
   });
 
-  // 5. Attempt Autoplay
-  setTimeout(() => {
+  // 5. Attempt Autoplay once the section is near the viewport (v1.3.0: the
+  // video tag has preload="none", so nothing downloads before this point)
+  whenNear(video, () => setTimeout(() => {
     // If the user already clicked the button before this timeout finished,
     // OR if the video is already successfully playing, do not force another play command.
     if (userInteracted || !video.paused) return;
@@ -976,7 +977,7 @@ function initStartVideoControl(container) {
           });
         });
     }
-  }, 100);
+  }, 100));
 }
 
 // -----------------------------------------
@@ -1354,8 +1355,18 @@ function initVideoAnimation(container) {
     });
 
     if (animType === "loop") {
+      // v1.3.0: play only while on screen (the tag has preload="none", so the
+      // file is fetched the first time it scrolls into view)
       video.loop = true;
-      video.play().catch(() => {}); // an interrupted play is not an error
+      ScrollTrigger.create({
+        trigger: item,
+        start: "top bottom",
+        end: "bottom top",
+        onToggle: (self) => {
+          if (self.isActive) video.play().catch(() => {}); // an interrupted play is not an error
+          else video.pause();
+        },
+      });
     }
 
     if (animType === "scroll-hover") {
