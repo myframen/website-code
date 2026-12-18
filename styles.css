@@ -344,4 +344,5 @@ html:not(.wf-design-mode) .nav_desktop_wrap.nav_desktop_wrap:has(.nav_dropdown_c
 /* mobile menu */
 @container (max-width:64.99em){
 .nav_component.w-variant-dd866659-1d7d-6447-6461-66ca86ca367f .nav_mobile_wrap .nav_mobile_menu_wrap.nav_mobile_menu_wrap{background-color:rgb(18 18 18 / .85)}
+.nav_component.w-variant-dd866659-1d7d-6447-6461-66ca86ca367f .nav_mobile_menu_wrap,.nav_component.w-variant-dd866659-1d7d-6447-6461-66ca86ca367f .nav_mobile_menu_wrap *{--_theme---background:#1c1c1c;--_theme---background-2:#121212;--_theme---border:color-mix(in srgb,white 20%,transparent);--_theme---text:white;--_theme---nav--background:#121212;--_theme---text-link-navbar--text:color-mix(in srgb,white 60%,transparent);--_theme---text-link-tertiary--color:color-mix(in srgb,white 40%,transparent);--_theme---button-primary--background:white;--_theme---button-primary--border:white;--_theme---button-primary--text:#1c1c1c}
 }
