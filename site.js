@@ -1122,7 +1122,9 @@ function initHeroAnimation(container) {
   );
 
   if (blur) {
-    tl.to(blur, { height: 0, duration: 0.075 }, 0);
+    // same timing and easing as the text fade above, so the blur and the text
+    // leave and come back together (v1.1.1)
+    tl.to(blur, { height: 0, ease: "power2.in", duration: 0.075 }, 0);
   }
 
   tl.fromTo(
@@ -1257,7 +1259,8 @@ function initStartAnimation(container) {
       );
 
       if (blur) {
-        tl.to(blur, { height: 0 }, 0);
+        // same timing and easing as the text fade above (v1.1.1)
+        tl.to(blur, { height: 0, ease: "power2.in", duration: 0.075 }, 0);
       }
 
       tl.fromTo(
