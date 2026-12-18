@@ -319,9 +319,11 @@ html:not(.wf-design-mode) .nav_desktop_wrap.nav_desktop_wrap:has(.nav_dropdown_c
 .nav_dropdown_resource_item.is-v2:is(:hover,:focus-visible)::after{transform:translateY(100%) scaleX(1);transform-origin:0 100%}
 
 /* =====================================================================
-   v1.4.0 — Dark nav: pages that use the Nav "Overlap" variant (the dark
-   MCP page). Dark glass bar that stays dark while a menu is open, and
-   dark dropdown panels, tiles and Resources links.
+   DARK NAV — used by any page whose Nav instance is set to
+   "Nav Theme: Dark" in the Designer (currently /advertising and /mcp).
+   Selector = that variant's class (w-variant-dd866659…).
+   Dark glass bar that stays dark while a menu is open, plus dark
+   dropdown panels, tiles, Resources links and mobile menu.
    ===================================================================== */
 .nav_component.w-variant-dd866659-1d7d-6447-6461-66ca86ca367f{--nd-bg:#121212;--nd-panel:#1a1a1a;--nd-line:rgb(255 255 255 / .08);--nd-soft:rgb(255 255 255 / .06);--nd-text:#fff;--nd-accent:var(--swatch--brand-400,#8f83ff)}
 .nav_component.w-variant-dd866659-1d7d-6447-6461-66ca86ca367f::before{background-color:rgb(18 18 18 / .8)}
