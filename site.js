@@ -1224,6 +1224,9 @@ function initStartAnimation(container) {
 
   // Early return if missing elements
   if (!section || !scaleContainer || !heroSection || !introSection) return;
+  // set up once: the main hero calls this every time its timeline completes
+  if (section.dataset.startInit) return;
+  section.dataset.startInit = "1";
 
   gsap.registerPlugin(ScrollTrigger);
 
