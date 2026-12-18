@@ -117,6 +117,9 @@ video::-webkit-media-controls-start-playback-button { display: none !important; 
 
 /* --- Nav bar: frosted glass --- */
 .nav_component{--mm-ease:cubic-bezier(.22,1,.36,1);--mm-text:var(--swatch--dark-900,#1c1c1c)}
+/* the Designer shows a solid nav bar (white, or #121212 on the Dark variant) so it is easy to edit;
+   on the published site the bar is clear and the glass layer below draws it */
+.nav_component.nav_component{background-color:transparent}
 .nav_component::before{content:"";position:absolute;inset:-50px 0 0;z-index:-1;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(30px) saturate(130%);backdrop-filter:blur(30px) saturate(130%);pointer-events:none}
 
 /* --- Nav links, footer and small text sizes --- */
