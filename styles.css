@@ -327,6 +327,8 @@ html:not(.wf-design-mode) .nav_desktop_wrap.nav_desktop_wrap:has(.nav_dropdown_c
    ===================================================================== */
 .nav_component.w-variant-dd866659-1d7d-6447-6461-66ca86ca367f{--nd-bg:#121212;--nd-panel:#1a1a1a;--nd-line:rgb(255 255 255 / .08);--nd-soft:rgb(255 255 255 / .06);--nd-text:#fff;--nd-accent:var(--swatch--brand-400,#8f83ff)}
 .nav_component.w-variant-dd866659-1d7d-6447-6461-66ca86ca367f::before{background-color:rgb(18 18 18 / .8)}
+/* dark pages: page background behind the glass is dark too, so the bar reads dark at the very top */
+body:has(.nav_component.w-variant-dd866659-1d7d-6447-6461-66ca86ca367f){background-color:#121212}
 .nav_component.w-variant-dd866659-1d7d-6447-6461-66ca86ca367f:has(.nav_desktop_wrap .w-dropdown-toggle[aria-expanded="true"],.w-nav-button.w--open)::before{background-color:var(--nd-bg)}
 .nav_component.w-variant-dd866659-1d7d-6447-6461-66ca86ca367f .nav_dropdown_backdrop.nav_dropdown_backdrop{background-color:rgb(0 0 0 / .45)}
 /* panels */
