@@ -895,7 +895,8 @@ function initMainHeroVideoControl(container) {
 // If both videos should ever behave identically, this can be refactored into
 // a single function that takes a selector prefix.
 function initStartVideoControl(container) {
-  const video = container.querySelector("[data-start-el='video'] video");
+  // v1.3.2: the attribute may sit on a wrapper or on the <video> itself
+  const video = container.querySelector("[data-start-el='video'] video, video[data-start-el='video']");
   // Listening on the wrapper is safer to catch all clicks inside the button area
   const toggleWrap = container.querySelector("[data-start-el='control-btn']");
   if (!video || !toggleWrap) return;
@@ -3566,7 +3567,7 @@ function initfunction(container) {
     });
     // 1. read
     var info = all.map(function (v) {
-      var s = v.closest("section, [data-main-hero], [data-start-el]");
+      var s = v.parentElement.closest("section, [data-main-hero], [data-start-el]");
       var cs = getComputedStyle(v);
       return {
         v: v,
