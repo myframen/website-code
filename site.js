@@ -124,6 +124,41 @@ function lazyInit(container, selector, fn) {
 }
 
 // -----------------------------------------------------------------------------
+// v1.5.0: page-only libraries load on demand
+// -----------------------------------------------------------------------------
+// Swiper and List.js used to load on every page (Swiper 97% unused on pages
+// without a slider). Now they load only when a slider / live-search list is
+// about to be set up. Versions are pinned here (Swiper CSS stays in the head).
+const LIBS = {
+  swiper: ["Swiper", "https://cdn.jsdelivr.net/npm/swiper@12.2.0/swiper-bundle.min.js"],
+  list: ["List", "https://cdnjs.cloudflare.com/ajax/libs/list.js/2.3.1/list.min.js"],
+};
+const libLoads = {};
+function loadLib(name) {
+  const [globalName, src] = LIBS[name];
+  if (window[globalName]) return Promise.resolve();
+  if (!libLoads[name]) {
+    libLoads[name] = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = src;
+      s.async = true;
+      s.onload = resolve;
+      s.onerror = () => { libLoads[name] = null; reject(new Error("could not load " + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  return libLoads[name];
+}
+// for page embeds that build their own sliders (e.g. the Slider component)
+window.framenLoadSwiper = () => loadLib("swiper");
+
+function lazySwiper(container, selector, fn) {
+  lazyInit(container, selector, (c) =>
+    loadLib("swiper").then(() => fn(c)).catch((e) => console.error("[framen] swiper", e))
+  );
+}
+
+// -----------------------------------------------------------------------------
 // initWebflowTabs(container)
 // -----------------------------------------------------------------------------
 // Pages now load normally (no Barba swaps), so webflow.js already runs IX2,
@@ -217,7 +252,7 @@ function initBeforeEnterFunctions(next) {
 function initAfterEnterFunctions(next) {
   nextPage = next || document;
 
-  if (hasLenis) {
+  if (lenis) {
     lenis.resize();
   }
 
@@ -288,6 +323,8 @@ function applyThemeFrom(container) {
 function initLenis() {
   if (lenis) return; // already created
   if (!hasLenis) return;
+  // v1.5.0: phones and tablets scroll smoothly by themselves; Lenis only adds work there
+  if (window.matchMedia && matchMedia("(hover: none) and (pointer: coarse)").matches) return;
 
   lenis = new Lenis({
     lerp: 0.1,
@@ -316,7 +353,7 @@ function resetPage(container) {
   window.scrollTo(0, 0);
   gsap.set(container, { clearProps: "position,top,left,right" });
 
-  if (hasLenis) {
+  if (lenis) {
     lenis.resize();
     lenis.start();
   }
@@ -2534,7 +2571,7 @@ const initPartnerFunc = (container) => {
     });
   });
 
-  initLiveSearch({
+  if (container.querySelector("[data-live-search]")) loadLib("list").then(() => initLiveSearch({
     onSearch: (matchedItems) => {
       if (matchedItems.length === 0) return;
       isSearching = true;
@@ -2544,7 +2581,7 @@ const initPartnerFunc = (container) => {
       if (!isSearching) return;
       resetSearch();
     },
-  });
+  })).catch((e) => console.error("[framen] list.js", e));
 
   function initLiveSearch({ onSearch, onReset } = {}) {
     container.querySelectorAll("[data-live-search]").forEach(function (root) {
@@ -3264,15 +3301,15 @@ function initfunction(container) {
   step(() => initListLoadMore(container));
   step(() => initBackHistory(container));
 
-  // Swiper (set up on approach, whenNear)
-  step(() => lazyInit(container, ".areas_wrap .areas_slider", initAreasSwiper));
-  step(() => lazyInit(container, ".case_wrap .case_list_wrap", initCaseSwiper));
-  step(() => lazyInit(container, ".testimonial_wrap .testimonial_swiper", initTestimonialSwiper));
-  step(() => lazyInit(container, ".milestones_slider", initMilestonesSwiper));
-  step(() => lazyInit(container, ".events_wrap .events_slider", initEventsSwiper));
-  step(() => lazyInit(container, ".hero_events_wrap .hero_events_gallery_slider", initGalleryEventSwiper));
-  step(() => lazyInit(container, ".swiper.is-media", initMediaSwiper));
-  step(() => lazyInit(container, ".press_other_slider", initPressOtherSwiper));
+  // Swiper (library + slider set up on approach, whenNear)
+  step(() => lazySwiper(container, ".areas_wrap .areas_slider", initAreasSwiper));
+  step(() => lazySwiper(container, ".case_wrap .case_list_wrap", initCaseSwiper));
+  step(() => lazySwiper(container, ".testimonial_wrap .testimonial_swiper", initTestimonialSwiper));
+  step(() => lazySwiper(container, ".milestones_slider", initMilestonesSwiper));
+  step(() => lazySwiper(container, ".events_wrap .events_slider", initEventsSwiper));
+  step(() => lazySwiper(container, ".hero_events_wrap .hero_events_gallery_slider", initGalleryEventSwiper));
+  step(() => lazySwiper(container, ".swiper.is-media", initMediaSwiper));
+  step(() => lazySwiper(container, ".press_other_slider", initPressOtherSwiper));
 
   // Success Stories
   step(() => initStoriesDialog(container));
