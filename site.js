@@ -1398,7 +1398,11 @@ function initVideoAnimation(container) {
                 Telephone Validation
    ───────────────────────────────────────── */
 function initTelephoneValidation(container) {
-  const telInputs = container.querySelectorAll('input[type="tel"]');
+  // v1.4.3: skip HubSpot forms (they validate their own fields and have no
+  // data-input-form error element), and skip quietly when a field has none
+  const telInputs = [...container.querySelectorAll('input[type="tel"]')].filter(
+    (i) => !i.closest(".hsfc-Form, ._wf-hs_form") && i.nextElementSibling && i.nextElementSibling.getAttribute("data-input-form") === "error-msg"
+  );
   if (!telInputs.length) return; // Early return if no telephone fields
 
   telInputs.forEach((telInput) => {
@@ -1459,7 +1463,10 @@ function initTelephoneValidation(container) {
                 Email Validation
    ───────────────────────────────────────── */
 function initEmailValidation(container) {
-  const emailInputs = container.querySelectorAll('input[type="email"]');
+  // v1.4.3: same as the phone check: no HubSpot forms, no fields without an error element
+  const emailInputs = [...container.querySelectorAll('input[type="email"]')].filter(
+    (i) => !i.closest(".hsfc-Form, ._wf-hs_form") && i.nextElementSibling && i.nextElementSibling.getAttribute("data-input-form") === "error-msg"
+  );
   if (!emailInputs.length) return; // Early return if no email fields
 
   // Loop through each email input field found
