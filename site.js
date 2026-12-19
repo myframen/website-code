@@ -3492,27 +3492,9 @@ function initfunction(container) {
     v.muted = true;
     v.setAttribute("playsinline", "");
     v.removeAttribute("autoplay");
-    var box = v.parentElement;
-    if (boxStatic) box.style.position = "relative";
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "frv-btn";
-    box.appendChild(b);
+    // v1.3.3: no play/pause button any more (not wanted); videos just play in view
     var userPaused = false;
-    function paint() {
-      var playing = !v.paused;
-      b.innerHTML = playing ? PAUSE : PLAY;
-      b.setAttribute("aria-label", playing ? T[0] : T[1]);
-      b.classList.toggle("is-paused", !playing);
-    }
-    v.addEventListener("play", paint);
-    v.addEventListener("pause", paint);
-    b.addEventListener("click", function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (v.paused) { userPaused = false; v.play().catch(paint); } else { userPaused = true; v.pause(); }
-    });
-    paint();
+    function paint() {}
     // Industries section (sticky steps): four TVs stacked, only the active one plays
     var step = v.closest("[data-sticky-steps-item]");
     var visible = false;
@@ -3564,6 +3546,12 @@ function initfunction(container) {
   function init() {
     var all = [].slice.call(document.querySelectorAll("video")).filter(function (v) {
       return !v.hasAttribute("data-frv-skip") && !v.dataset.frv && !v.closest(".w-background-video");
+    });
+    // v1.3.3: show the first frame instead of black until real posters exist.
+    // preload="metadata" does it in Chrome/Firefox; Safari also needs #t=0.001.
+    all.forEach(function (v) {
+      var src = v.getAttribute("src");
+      if (!v.poster && v.getAttribute("preload") === "metadata" && src && src.indexOf("#") < 0) v.setAttribute("src", src + "#t=0.001");
     });
     // 1. read
     var info = all.map(function (v) {
