@@ -2,6 +2,42 @@
 // OSMO PAGE TRANSITION BOILERPLATE
 // -----------------------------------------
 
+// -----------------------------------------
+// LOTTIE FIXES (v1.4.4: moved here from the Resources dropdown embed, which
+// appeared 3x on every page)
+// -----------------------------------------
+/* 1) Lottie ID fix: the site runs two Lottie players (Webflow's built-in one and the bodymovin
+      script used for the Industries icons). Both name SVG clip-paths "__lottie_element_N", so IDs can
+      collide and an icon gets clipped by another icon's shape and disappears (seen on Success Stories).
+      Give the bodymovin player its own prefix before any icon is created. */
+(function(){
+  if (window.__lottiePrefixFix) return; window.__lottiePrefixFix = true;
+  var PREFIX = '__bm_lottie_';
+  function tag(v){ try { if (v && v.setIDPrefix) v.setIDPrefix(PREFIX); } catch(e){} }
+  if (window.lottie) { tag(window.lottie); return; }
+  var _l;
+  try {
+    Object.defineProperty(window, 'lottie', { configurable: true, enumerable: true,
+      get: function(){ return _l; },
+      set: function(v){ _l = v; tag(v); } });
+  } catch(e){}
+})();
+
+/* 2) Plays a nav Lottie icon once on hover: add data-lottie-hover to the item (used by MCP) */
+(function(){
+  if (window.__navLottieHover) return; window.__navLottieHover = true;
+  document.addEventListener('mouseover', function(e){
+    var item = e.target.closest && e.target.closest('[data-lottie-hover]');
+    if (!item || item.contains(e.relatedTarget)) return;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var w = item.querySelector('[data-animation-type="lottie"]');
+    var L = window.Webflow && Webflow.require && Webflow.require('lottie');
+    if (!w || !L || !L.lottie) return;
+    var an = L.lottie.getRegisteredAnimations().find(function(a){ return a.wrapper === w; });
+    if (an) an.goToAndPlay(0, true);
+  });
+})();
+
 gsap.registerPlugin(ScrollTrigger, CustomEase, SplitText, Observer);
 
 history.scrollRestoration = "manual";
