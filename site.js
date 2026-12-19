@@ -3546,6 +3546,24 @@ function initfunction(container) {
     }, { once: true });
   }
 
+  function posterFor(v) {
+    var src = v.getAttribute("src") || "";
+    if (!v.getAttribute("poster")) {
+      var id = (src.match(/video-([0-9a-f-]{36})/) || src.match(/\/([0-9a-f]{24})_/) || [])[1];
+      var p = id && POSTERS[id];
+      if (p) {
+        var big = (v.offsetWidth || v.parentElement.offsetWidth) * (window.devicePixelRatio || 1) > 1300;
+        v.setAttribute("poster", POSTER_BASE + (big ? p[0] : p[1]));
+        if (!v.hasAttribute("autoplay")) v.setAttribute("preload", "none");
+        return;
+      }
+    }
+    if (!v.getAttribute("poster") && src && src.indexOf("#") < 0) {
+      v.setAttribute("preload", "metadata");
+      v.setAttribute("src", src + "#t=0.001");
+    }
+  }
+
   function init() {
     var all = [].slice.call(document.querySelectorAll("video")).filter(function (v) {
       return !v.hasAttribute("data-frv-skip") && !v.dataset.frv && !v.closest(".w-background-video");
@@ -3555,23 +3573,7 @@ function initfunction(container) {
     // with the same name keeps its poster. Small videos get the 720p poster.
     // A poster set in the Designer always wins. Videos with no poster fall back
     // to showing their first frame (preload="metadata" + #t=0.001 for Safari).
-    all.forEach(function (v) {
-      var src = v.getAttribute("src") || "";
-      if (!v.getAttribute("poster")) {
-        var id = (src.match(/video-([0-9a-f-]{36})/) || src.match(/\/([0-9a-f]{24})_/) || [])[1];
-        var p = id && POSTERS[id];
-        if (p) {
-          var big = (v.offsetWidth || v.parentElement.offsetWidth) * (window.devicePixelRatio || 1) > 1300;
-          v.setAttribute("poster", POSTER_BASE + (big ? p[0] : p[1]));
-          if (!v.hasAttribute("autoplay")) v.setAttribute("preload", "none");
-          return;
-        }
-      }
-      if (!v.getAttribute("poster") && src && src.indexOf("#") < 0) {
-        v.setAttribute("preload", "metadata");
-        v.setAttribute("src", src + "#t=0.001");
-      }
-    });
+    all.forEach(posterFor);
     // 1. read
     var info = all.map(function (v) {
       var s = v.parentElement.closest("section, [data-main-hero], [data-start-el]");
@@ -3606,5 +3608,10 @@ function initfunction(container) {
   }
   // Start after the first frame, when layout is already computed.
   function later() { requestAnimationFrame(function () { setTimeout(init, 0); }); }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", later); else later();
+  // posters go on right away (not after the first frame) so nothing shows black
+  function start() {
+    [].slice.call(document.querySelectorAll("video")).forEach(function (v) { if (!v.closest(".w-background-video") && !v.hasAttribute("data-frv-skip")) posterFor(v); });
+    later();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
