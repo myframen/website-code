@@ -89,6 +89,26 @@ function initCustomTabs(container = document) {
 // Sets up animations and sliders only when their section comes within one
 // screen height, instead of all at once on load (ported from the agency's
 // PageSpeed rewrite, 09.12.2026).
+// v1.6.0: callbacks that come into range together are queued and run one per
+// task (yielding in between) instead of in one long task, and the range is
+// half a screen instead of a full screen, so less runs at page load.
+const nearQueue = [];
+let nearRunning = false;
+async function flushNearQueue() {
+  if (nearRunning) return;
+  nearRunning = true;
+  while (nearQueue.length) {
+    const [fn, target] = nearQueue.shift();
+    try {
+      fn(target);
+    } catch (e) {
+      console.error("[framen] whenNear", e);
+    }
+    if (nearQueue.length) await yieldToMain();
+  }
+  nearRunning = false;
+}
+
 const nearObserver =
   "IntersectionObserver" in window
     ? new IntersectionObserver(
@@ -98,16 +118,11 @@ const nearObserver =
             nearObserver.unobserve(entry.target);
             const fns = entry.target.__nearFns || [];
             entry.target.__nearFns = null;
-            fns.forEach((fn) => {
-              try {
-                fn(entry.target);
-              } catch (e) {
-                console.error("[framen] whenNear", e);
-              }
-            });
+            fns.forEach((fn) => nearQueue.push([fn, entry.target]));
           });
+          if (nearQueue.length) flushNearQueue();
         },
-        { rootMargin: "100% 0px 100% 0px" }
+        { rootMargin: "50% 0px 50% 0px" }
       )
     : null;
 
@@ -130,22 +145,39 @@ function lazyInit(container, selector, fn) {
 // without a slider). Now they load only when a slider / live-search list is
 // about to be set up. Versions are pinned here (Swiper CSS stays in the head).
 const LIBS = {
-  swiper: ["Swiper", "https://cdn.jsdelivr.net/npm/swiper@12.2.0/swiper-bundle.min.js"],
+  swiper: ["Swiper", "https://cdn.jsdelivr.net/npm/swiper@12.2.0/swiper-bundle.min.js", "https://cdn.jsdelivr.net/npm/swiper@12.2.0/swiper-bundle.min.css"],
   list: ["List", "https://cdnjs.cloudflare.com/ajax/libs/list.js/2.3.1/list.min.js"],
 };
 const libLoads = {};
+// v1.6.0: a library's stylesheet (Swiper) also loads on demand, and the slider
+// waits for it, so nothing jumps; a failed stylesheet never blocks the slider
+function loadCss(name, href) {
+  const existing = document.querySelector('link[data-lib="' + name + '-css"], link[href="' + href + '"]');
+  if (existing) return existing.__ready || Promise.resolve();
+  const l = document.createElement("link");
+  l.rel = "stylesheet";
+  l.href = href;
+  l.dataset.lib = name + "-css";
+  l.__ready = new Promise((resolve) => { l.onload = resolve; l.onerror = resolve; });
+  document.head.appendChild(l);
+  return l.__ready;
+}
 function loadLib(name) {
-  const [globalName, src] = LIBS[name];
-  if (window[globalName]) return Promise.resolve();
+  const [globalName, src, css] = LIBS[name];
+  const cssReady = css ? loadCss(name, css) : Promise.resolve();
+  if (window[globalName]) return cssReady;
   if (!libLoads[name]) {
-    libLoads[name] = new Promise((resolve, reject) => {
-      const s = document.createElement("script");
-      s.src = src;
-      s.async = true;
-      s.onload = resolve;
-      s.onerror = () => { libLoads[name] = null; reject(new Error("could not load " + src)); };
-      document.head.appendChild(s);
-    });
+    libLoads[name] = Promise.all([
+      new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.async = true;
+        s.onload = resolve;
+        s.onerror = () => { libLoads[name] = null; reject(new Error("could not load " + src)); };
+        document.head.appendChild(s);
+      }),
+      cssReady,
+    ]);
   }
   return libLoads[name];
 }
@@ -256,9 +288,8 @@ function initAfterEnterFunctions(next) {
     lenis.resize();
   }
 
-  if (hasScrollTrigger) {
-    ScrollTrigger.refresh();
-  }
+  // v1.6.0: no ScrollTrigger.refresh() here: no triggers exist yet; boot
+  // refreshes once after initfunction() has set them up
   initWebflowTabs(nextPage);
 
   return initfunction(nextPage);
@@ -1620,25 +1651,30 @@ function initSplitTextAnimation(container) {
   });
 
   function setupSplit(el) {
+    // v1.6.0: read colours once (base + each <strong>) before splitting, and set
+    // the starting colours directly instead of one gsap.set() per character
+    const baseColor = getComputedStyle(el).color;
+    const strongColors = new Map();
+    el.querySelectorAll("strong").forEach(function (s) {
+      strongColors.set(s, getComputedStyle(s).color);
+    });
+    const fromOf = {};
+    function from(color) {
+      return fromOf[color] || (fromOf[color] = gsap.utils.interpolate("rgba(0,0,0,0)", color, 0.2));
+    }
+
     // Split text
     const split = new SplitText(el, {
       type: "chars, words",
       aria: "auto",
     });
 
-    // Map final colors and 20% opacity variants
+    // Final colours, and 20% opacity starting colours set inline
     const toColors = split.chars.map(function (char) {
       const strongEl = char.closest("strong") || char.querySelector("strong");
-      return getComputedStyle(strongEl ? strongEl : el).color;
-    });
-
-    const fromColors = toColors.map(function (color) {
-      return gsap.utils.interpolate("rgba(0,0,0,0)", color, 0.2);
-    });
-
-    // Set initial colors
-    split.chars.forEach(function (char, i) {
-      gsap.set(char, { color: fromColors[i] });
+      const color = (strongEl && strongColors.get(strongEl)) || (strongEl ? getComputedStyle(strongEl).color : baseColor);
+      char.style.color = from(color);
+      return color;
     });
 
     // Animate keyframes (GSAP automatically distributes array objects equally)
@@ -3347,7 +3383,7 @@ function initfunction(container) {
     Promise.resolve(done).then(function () {
       try { gsap.set(container, { clearProps: "position,top,left,right" }); } catch (e) {}
       if (typeof lenis !== "undefined" && lenis) { lenis.resize(); lenis.start(); }
-      if (hasScrollTrigger) ScrollTrigger.refresh();
+      if (hasScrollTrigger && ScrollTrigger.getAll().length > 0) ScrollTrigger.refresh();
     });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
